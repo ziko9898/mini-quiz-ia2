@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz di Valutazione Digitale</title>
+    
+    <style>
+        /* CSS per un Design Neutro, Pulito e Moderno */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f6f9; /* Sfondo molto chiaro */
+            color: #333; /* Testo standard scuro */
+        }
+        .quiz-container {
+            max-width: 750px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            padding: 35px;
+            border-top: 4px solid #007bff; /* Accento blu professionale */
+        }
+        h1 {
+            color: #007bff; /* Blu primario */
+            margin-bottom: 15px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        p.subtitle {
+            font-size: 1em;
+            color: #6c757d;
+            margin-bottom: 25px;
+        }
+        .question-box {
+            background-color: #f8f9fa; /* Sfondo domanda appena percettibile */
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            font-size: 1.15em;
+            font-weight: 500;
+            text-align: left;
+        }
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+        .options-container button {
+            flex-grow: 1;
+            min-width: 45%; 
+            background-color: #007bff; /* Blu per l'azione */
+            color: white;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .options-container button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        /* Stili per feedback */
+        .options-container button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .correct { 
+            background-color: #28a745 !important; /* Verde per corretto */
+        }
+        .wrong { 
+            background-color: #dc3545 !important; /* Rosso per errato */
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 6px;
+            background-color: #e9ecef; 
+            color: #007bff;
+            display: none;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>Quiz di Valutazione Digitale</h1>
+        <p class="subtitle">Verifica le tue conoscenze di base sull'Informatica e l'Intelligenza Artificiale.</p>
+        
+        <div id="quiz-area">
+            <div class="question-box" id="question"></div>
+            <div class="options-container" id="options"></div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Domanda 1: Quale sigla rappresenta il 'cervello' che esegue i calcoli nel computer?",
+                options: ["GPU", "RAM", "CPU"],
+                a: "CPU"
+            },
+            {
+                q: "Domanda 2: Quale tecnologia permette a un programma di riconoscere oggetti o volti nelle foto?",
+                options: ["Virtual Reality (VR)", "Intelligenza Artificiale (IA)", "Cloud Computing"],
+                a: "Intelligenza Artificiale (IA)"
+            },
+            {
+                q: "Domanda 3: Quale acronimo indica il linguaggio standard per la struttura delle pagine web?",
+                options: ["CSS", "HTML", "Python"],
+                a: "HTML"
+            },
+            {
+                q: "Domanda 4: Che cos'è la 'RAM'?",
+                options: ["Un archivio permanente di file", "Una memoria temporanea veloce", "Un dispositivo di input"],
+                a: "Una memoria temporanea veloce"
+            },
+            {
+                q: "Domanda 5: Il processo che permette ai programmi di IA di migliorare automaticamente analizzando dati si chiama:",
+                options: ["Data Scraping", "Machine Learning", "Software Testing"],
+                a: "Machine Learning"
+            },
+            {
+                q: "Domanda 6: Cosa rappresenta il 'Bit'?",
+                options: ["L'unità più grande di archiviazione", "La cifra 0 o 1 nel codice binario", "Un tipo di file musicale"],
+                a: "La cifra 0 o 1 nel codice binario"
+            },
+            {
+                q: "Domanda 7: Se lavori su un file salvato online e accessibile ovunque, stai usando:",
+                options: ["L'Hard Disk locale", "Il Cloud Computing", "Il Sistema Operativo"],
+                a: "Il Cloud Computing"
+            },
+            {
+                q: "Domanda 8: L'insieme delle regole che descrive i passaggi precisi per risolvere un problema è chiamato:",
+                options: ["Protocollo", "Algoritmo", "Bug"],
+                a: "Algoritmo"
+            },
+            {
+                q: "Domanda 9: Quale di questi non è un linguaggio di programmazione?",
+                options: ["JavaScript", "Python", "Windows"],
+                a: "Windows"
+            },
+            {
+                q: "Domanda 10: Quale tecnologia si usa per creare conversazioni realistiche con un'IA (come Siri o Alexa)?",
+                options: ["Digitalizzazione", "Natural Language Processing (NLP)", "Crittografia"],
+                a: "Natural Language Processing (NLP)"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const resultElement = document.getElementById('result');
+
+        function showQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                const qData = questions[currentQuestionIndex];
+                
+                questionElement.textContent = `(${currentQuestionIndex + 1}/${questions.length}) - ${qData.q}`;
+                optionsElement.innerHTML = '';
+                
+                qData.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.onclick = (event) => checkAnswer(option, qData.a, event.target);
+                    optionsElement.appendChild(button);
+                });
+            } else {
+                showResult();
+            }
+        }
+
+        function checkAnswer(selectedOption, correctAnswer, button) {
+            Array.from(optionsElement.children).forEach(btn => btn.disabled = true);
+            
+            if (selectedOption === correctAnswer) {
+                score++;
+                button.classList.add('correct');
+                alert("✅ Corretto! Passa alla prossima domanda.");
+            } else {
+                button.classList.add('wrong');
+                Array.from(optionsElement.children)
+                     .find(btn => btn.textContent === correctAnswer)
+                     .classList.add('correct');
+                alert(`❌ Errato. La risposta giusta era: ${correctAnswer}.`);
+            }
+            
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResult() {
+            const total = questions.length;
+            let finalMessage = '';
+            
+            // Messaggi personalizzati per un pubblico di terza media
+            if (score === total) {
+                finalMessage = " Complimenti! Ottimo lavoro ! ";
+            } else if (score >= 8) {
+                finalMessage = ` Grandissimo! Hai totalizzato ${score} su ${total}.`;
+            } else if (score >= 6) {
+                finalMessage = ` Ben fatto! Hai risposto correttamente a ${score} domande su ${total}.`;
+            } else if (score <=3) {
+                finalMessage = `Poteva andare meglio! Hai totalizzato ${score} su ${total}.`;
+            }
+            
+            document.getElementById('quiz-area').style.display = 'none';
+            resultElement.style.display = 'block';
+            resultElement.innerHTML = `**Quiz Terminato**<br>Punteggio Finale: ${score} / ${total}<br><br>${finalMessage}`;
+        }
+
+        showQuestion();
+    </script>
+    </body>
+</html>
